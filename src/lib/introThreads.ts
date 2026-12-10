@@ -87,7 +87,7 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
   const FIT = narrow ? 0.9 : 0.8;
   const EDGE = narrow ? 0.035 : 0.07;
   /** The share of the threads that gather inside a letter's strokes. */
-  const SHARE = narrow ? 0.32 : 0.45;
+  const SHARE = narrow ? 0.6 : 0.64;
   /** Points per thread. Fewer saves nothing measurable and steps the letter edges. */
   const TP = 330;
   /* The backing store is capped in pixels, not just in density. A retina
@@ -125,6 +125,7 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
 
   let maps: Float32Array[] = [];
   let inks: Uint8Array[] = [];
+  let letters: Uint8Array[] = [];
   let raf = 0;
   let last = 0;
   let t0 = 0;
@@ -151,6 +152,7 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
     const face = '"Pretendard Variable", Pretendard, sans-serif';
     maps = [];
     inks = [];
+    letters = [];
     for (const wd of WORDS) {
       x.clearRect(0, 0, CM, HM);
       x.font = '800 100px ' + face;
@@ -160,36 +162,43 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
       x.textBaseline = 'middle';
       x.fillStyle = '#000';
       x.fillText(wd, CM / 2, HM / 2 + fs * 0.04);
-      // A long word is set smaller, so its strokes are thinner and hold fewer
-      // threads before they close up into a solid.
-      const share = Math.max(narrow ? 0.2 : 0.22, SHARE * Math.min(1, fs / 84));
+      // Which threads make this word. A long word is set smaller, so its
+      // strokes are thinner and take fewer threads before they close up into a
+      // solid; the rest keep flowing past, which is also what keeps the band
+      // from turning into ruled paper.
+      const share = Math.max(narrow ? 0.46 : 0.42, SHARE * Math.min(1, fs / 84));
+      const isLetter = new Uint8Array(TN);
+      let count = 0;
+      for (let n = 0; n < TN; n++) {
+        if (Math.floor((n + 1) * share) > Math.floor(n * share)) {
+          isLetter[n] = 1;
+          count++;
+        }
+      }
       const im = x.getImageData(0, 0, CM, HM).data;
       const map = new Float32Array(CM * TN);
       const sm = new Float32Array(CM * TN);
       const inkAt = new Uint8Array(CM * TN);
       const col = new Float32Array(HM);
       for (let c = 0; c < CM; c++) {
-        // How much of this column is stroke. The floor under it is then set so
-        // that only SHARE of the threads end up inside the strokes: enough to
-        // read as a letter, few enough that each thread is still a thread.
-        let inkRows = 0;
+        let tot = 0;
         for (let y = 0; y < HM; y++) {
           let s = 0;
           for (let k = -2; k <= 2; k++)
             s += im[(y * CM + Math.min(CM - 1, Math.max(0, c + k))) * 4 + 3];
-          col[y] = s / 1275;
-          inkRows += col[y];
-        }
-        const floor = Math.max(0.09, (inkRows * (1 - share)) / (share * HM));
-        let tot = 0;
-        for (let y = 0; y < HM; y++) {
-          col[y] += floor;
+          col[y] = s / 1275 + 0.09;
           tot += col[y];
         }
         let y = 0;
         let acc = 0;
+        let rank = 0;
         for (let n = 0; n < TN; n++) {
-          const tg = ((n + 0.5) / TN) * tot;
+          if (!isLetter[n]) {
+            map[c * TN + n] = 0.5;
+            continue;
+          }
+          const tg = ((rank + 0.5) / count) * tot;
+          rank++;
           while (y < HM - 1 && acc + col[y] < tg) {
             acc += col[y];
             y++;
@@ -209,6 +218,7 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
       }
       maps.push(sm);
       inks.push(inkAt);
+      letters.push(isLetter);
     }
   }
 
@@ -407,6 +417,8 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
     const B = maps.length && s >= 0 ? maps[s] : null;
     const IA = A ? inks[s - 1] : null;
     const IB = B ? inks[s] : null;
+    const LA = A ? letters[s - 1] : null;
+    const LB = B ? letters[s] : null;
     const layerX = (j: number) => bl + (bw * j) / (NL - 1);
 
     for (let n = 0; n < TN; n++) {
@@ -442,13 +454,18 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
               sst(seg(cb, 0, CM * EDGE)) *
               sst(1 - seg(cb, CM * (1 - EDGE), CM - 1)) *
               (1 - sst(seg(kd, 0, 0.45)));
-            const yb = bt + bh * lerp(B[c0 * TN + n], B[c1 * TN + n], cf);
+            // A thread that is not part of this word just keeps its own course.
+            const inB = !!LB && LB[n] === 1;
+            const inA = !!LA && LA[n] === 1;
+            const flow = y;
+            const yb = inB ? bt + bh * lerp(B[c0 * TN + n], B[c1 * TN + n], cf) : flow;
             if (A && IA) {
-              y = lerp(y, lerp(bt + bh * lerp(A[c0 * TN + n], A[c1 * TN + n], cf), yb, e), wx);
-              bold = IA[c0 * TN + n] * (1 - e) + IB[c0 * TN + n] * e;
+              const ya = inA ? bt + bh * lerp(A[c0 * TN + n], A[c1 * TN + n], cf) : flow;
+              y = lerp(flow, lerp(ya, yb, e), wx);
+              bold = (inA ? IA[c0 * TN + n] : 0) * (1 - e) + (inB ? IB[c0 * TN + n] : 0) * e;
             } else {
-              y = lerp(y, yb, e * wx);
-              bold = IB[c0 * TN + n] * e;
+              y = lerp(flow, yb, e * wx);
+              bold = inB ? IB[c0 * TN + n] * e : 0;
             }
           }
         }
@@ -465,7 +482,10 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
         TB[i] = bold > 0.5 ? 1 : 0;
       }
       c.strokeStyle = stroke;
-      c.globalAlpha = 0.5 + 0.5 * ed;
+      // The ones passing by step back while a word is up, so it is the word's
+      // own threads that are read.
+      const passing = LB && !LB[n] ? e * (1 - kd) : 0;
+      c.globalAlpha = lerp(0.5, 0.26, passing) + 0.5 * ed;
       c.lineWidth = lerp(1.05 * d, 0.4 * d, k2);
       c.beginPath();
       c.moveTo(TX[0], TY[0]);
