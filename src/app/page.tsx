@@ -20,6 +20,7 @@ import ProjectCard from '@/components/ProjectCard';
 import TravelingDot from '@/components/TravelingDot';
 import ExportSheet from '@/components/ExportSheet';
 import JdMatch from '@/components/JdMatch';
+import IntroThreads from '@/components/IntroThreads';
 import { matchLevel, type MatchResult, type MatchScore } from '@/lib/jdMatch';
 import { portfolioData as data } from '@/data';
 import { countProjectsForSkill, projectMatchesSkill } from '@/data/skillMatch';
@@ -492,6 +493,7 @@ export default function Home() {
 
   return (
     <>
+      <IntroThreads />
       <header className={styles.header} data-scrolled={scrolled}>
         <div className={styles.headerInner}>
           {/* The dot's home. On the page below, the travelling dot starts

@@ -219,6 +219,26 @@ pre {
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 
+/* ============ Opening sequence ============ */
+
+/* While the threads run (see IntroThreads) the page underneath is held back,
+   and its entrance is paused at its first frame rather than spent unseen. When
+   the state turns to "landing" the header fades in and the entrance plays. The
+   header's own mark stays hidden until the dot flying to it has arrived. */
+html[data-intro='playing'] header,
+html[data-intro='playing'] main {
+  opacity: 0;
+}
+html[data-intro='playing'] .rise {
+  animation-play-state: paused;
+}
+html[data-intro='landing'] header {
+  animation: fade var(--dur) var(--ease-out) backwards;
+}
+html[data-intro] [data-dot-home] {
+  opacity: 0;
+}
+
 /* ============ Theme switch ============ */
 
 /* Switching themes must not trigger the hover and state transitions that are

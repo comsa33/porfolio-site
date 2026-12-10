@@ -733,11 +733,20 @@ export default function TravelingDot({ active }: TravelingDotProps) {
       opened = true;
       beginOpening();
     };
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(openOnce);
-      fontTimer = window.setTimeout(openOnce, 1200);
+    /* The opening sequence ends by landing a dot on the home mark; the line
+       is written by that dot, so it waits for it to arrive. */
+    const startOpening = () => {
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(openOnce);
+        fontTimer = window.setTimeout(openOnce, 1200);
+      } else {
+        openOnce();
+      }
+    };
+    if (document.documentElement.hasAttribute('data-intro')) {
+      window.addEventListener('intro:done', startOpening, { once: true });
     } else {
-      openOnce();
+      startOpening();
     }
 
     /* ==================== The closing ====================
@@ -948,6 +957,7 @@ export default function TravelingDot({ active }: TravelingDotProps) {
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      window.removeEventListener('intro:done', startOpening);
       ro.disconnect();
       mo.disconnect();
       if (frame) cancelAnimationFrame(frame);

@@ -34,6 +34,16 @@ export const metadata: Metadata = {
  */
 const THEME_INIT = `(function(){try{var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=s==='dark'||s==='light'?s:(d?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
+/**
+ * Decides, before first paint, whether the opening sequence will play, so the
+ * page is held back from the start instead of being shown and then covered.
+ * Home page only, once per session, never for reduced motion, and never when
+ * the URL points somewhere (a hash or a query). Not on phones either: a long
+ * word across 390px leaves too few pixels for the threads to draw its strokes. If the component that runs it
+ * has not claimed it within 2.5s, the page is released anyway.
+ */
+const INTRO_INIT = `(function(){try{var d=document.documentElement;if(location.pathname!=='/'||location.hash||location.search)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.innerWidth<700)return;if(sessionStorage.getItem('intro')==='1')return;d.setAttribute('data-intro','playing');setTimeout(function(){if(d.getAttribute('data-intro')==='playing'&&!d.hasAttribute('data-intro-started'))d.removeAttribute('data-intro');},2500);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -43,6 +53,7 @@ export default function RootLayout({
     <html lang="en" className={jetbrainsMono.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_INIT }} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href={PRETENDARD_CSS} />
         {/* Serif, for what a project achieved and for the prose in its detail
