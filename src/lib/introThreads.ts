@@ -36,8 +36,7 @@ const SPECS = [
   'p(next)',
 ];
 
-/** Threads, points per thread, and the size of the per-word mask. */
-const TN = 72;
+/** Points per thread, and the size of the per-word mask. */
 const TP = 330;
 const CM = 300;
 const HM = 100;
@@ -80,6 +79,14 @@ function lossAt(g: number) {
 
 export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null, hooks: Hooks) {
   const ctx = canvas.getContext('2d');
+  /* A phone has a third of the width for the same thirteen letters. Fewer
+     threads, and a word set nearly edge to edge, keep the strokes drawn by
+     lines rather than filled in by them. Decided once: a rotation mid-run is
+     not worth rebuilding the tables for. */
+  const narrow = window.innerWidth < 700;
+  const TN = narrow ? 38 : 72;
+  const FIT = narrow ? 0.9 : 0.8;
+  const EDGE = narrow ? 0.035 : 0.07;
   const cs = getComputedStyle(document.documentElement);
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   const ink = hexToRgb(cs.getPropertyValue('--ink'), dark ? [242, 242, 242] : [15, 15, 15]);
@@ -139,7 +146,7 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
     for (const wd of WORDS) {
       x.clearRect(0, 0, CM, HM);
       x.font = '800 100px ' + face;
-      const fs = Math.min(84, (100 * 0.8 * CM) / x.measureText(wd).width);
+      const fs = Math.min(84, (100 * FIT * CM) / x.measureText(wd).width);
       x.font = '800 ' + fs + 'px ' + face;
       x.textAlign = 'center';
       x.textBaseline = 'middle';
@@ -354,7 +361,7 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
     const px = (v: number) => v * d;
     const compact = window.innerWidth < 900;
     const NL = LAYERS.length;
-    const bw = Math.min(0.9 * w, 2.6 * h);
+    const bw = Math.min((narrow ? 0.96 : 0.9) * w, 2.6 * h);
     const bh = (bw * HM) / CM;
     const bl = (w - bw) / 2;
     const bt = (h - bh) / 2;
@@ -405,8 +412,8 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
             const c1 = Math.min(CM - 1, c0 + 1);
             const cf = cb - c0;
             const wx =
-              sst(seg(cb, 0, CM * 0.07)) *
-              sst(1 - seg(cb, CM * 0.93, CM - 1)) *
+              sst(seg(cb, 0, CM * EDGE)) *
+              sst(1 - seg(cb, CM * (1 - EDGE), CM - 1)) *
               (1 - sst(seg(kd, 0, 0.45)));
             const yb = bt + bh * lerp(B[c0 * TN + n], B[c1 * TN + n], cf);
             if (A && IA) {
@@ -441,8 +448,7 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
       if (B && kd < 1) {
         // Inside a stroke the thread thickens — that is what makes the letter.
         c.globalAlpha = 1;
-        // Capped by the band's height, or a phone's small word clots into a blob.
-        c.lineWidth = Math.max(1.2 * d, Math.min(2.5 * d, bh / 90));
+        c.lineWidth = narrow ? 1.5 * d : 2.5 * d;
         c.beginPath();
         let on = false;
         for (let i = 0; i < TP; i++) {

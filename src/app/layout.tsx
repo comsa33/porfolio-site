@@ -38,11 +38,10 @@ const THEME_INIT = `(function(){try{var s=localStorage.getItem('theme');var d=wi
  * Decides, before first paint, whether the opening sequence will play, so the
  * page is held back from the start instead of being shown and then covered.
  * Home page only, once per session, never for reduced motion, and never when
- * the URL points somewhere (a hash or a query). Not on phones either: a long
- * word across 390px leaves too few pixels for the threads to draw its strokes. If the component that runs it
+ * the URL points somewhere (a hash or a query). If the component that runs it
  * has not claimed it within 2.5s, the page is released anyway.
  */
-const INTRO_INIT = `(function(){try{var d=document.documentElement;if(location.pathname!=='/'||location.hash||location.search)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.innerWidth<700)return;if(sessionStorage.getItem('intro')==='1')return;d.setAttribute('data-intro','playing');setTimeout(function(){if(d.getAttribute('data-intro')==='playing'&&!d.hasAttribute('data-intro-started'))d.removeAttribute('data-intro');},2500);}catch(e){}})();`;
+const INTRO_INIT = `(function(){try{var d=document.documentElement;if(location.pathname!=='/'||location.hash||location.search)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('intro')==='1')return;d.setAttribute('data-intro','playing');setTimeout(function(){if(d.getAttribute('data-intro')==='playing'&&!d.hasAttribute('data-intro-started'))d.removeAttribute('data-intro');},2500);}catch(e){}})();`;
 
 export default function RootLayout({
   children,
