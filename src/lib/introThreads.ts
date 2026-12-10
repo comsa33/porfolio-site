@@ -36,8 +36,7 @@ const SPECS = [
   'p(next)',
 ];
 
-/** Points per thread, and the size of the per-word mask. */
-const TP = 330;
+/** The size of the per-word mask. */
 const CM = 300;
 const HM = 100;
 /** When each word starts to form, and when the threads start winding up. */
@@ -87,6 +86,13 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
   const TN = narrow ? 38 : 72;
   const FIT = narrow ? 0.9 : 0.8;
   const EDGE = narrow ? 0.035 : 0.07;
+  /** Points per thread. Fewer saves nothing measurable and steps the letter edges. */
+  const TP = 330;
+  /* The backing store is capped in pixels, not just in density. A retina
+     laptop at full 2x is seven million pixels to clear and composite thirty
+     times a second, and that — not the arithmetic — is what warms a machine.
+     Thin lines lose nothing visible at ~1.2x. */
+  const MAX_PIXELS = 2.4e6;
   const cs = getComputedStyle(document.documentElement);
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   const ink = hexToRgb(cs.getPropertyValue('--ink'), dark ? [242, 242, 242] : [15, 15, 15]);
@@ -347,7 +353,14 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
   function draw(t: number) {
     const c = ctx;
     if (!c) return;
-    const d = Math.min(2, window.devicePixelRatio || 1);
+    const d = Math.max(
+      1,
+      Math.min(
+        2,
+        window.devicePixelRatio || 1,
+        Math.sqrt(MAX_PIXELS / (window.innerWidth * window.innerHeight)),
+      ),
+    );
     const w = Math.round(window.innerWidth * d);
     const h = Math.round(window.innerHeight * d);
     if (canvas.width !== w || canvas.height !== h) {
