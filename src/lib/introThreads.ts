@@ -86,6 +86,8 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
   const TN = narrow ? 38 : 72;
   const FIT = narrow ? 0.9 : 0.8;
   const EDGE = narrow ? 0.035 : 0.07;
+  /** The share of the threads that gather inside a letter's strokes. */
+  const SHARE = narrow ? 0.32 : 0.45;
   /** Points per thread. Fewer saves nothing measurable and steps the letter edges. */
   const TP = 330;
   /* The backing store is capped in pixels, not just in density. A retina
@@ -158,18 +160,30 @@ export function createIntro(canvas: HTMLCanvasElement, home: HTMLElement | null,
       x.textBaseline = 'middle';
       x.fillStyle = '#000';
       x.fillText(wd, CM / 2, HM / 2 + fs * 0.04);
+      // A long word is set smaller, so its strokes are thinner and hold fewer
+      // threads before they close up into a solid.
+      const share = Math.max(narrow ? 0.2 : 0.22, SHARE * Math.min(1, fs / 84));
       const im = x.getImageData(0, 0, CM, HM).data;
       const map = new Float32Array(CM * TN);
       const sm = new Float32Array(CM * TN);
       const inkAt = new Uint8Array(CM * TN);
       const col = new Float32Array(HM);
       for (let c = 0; c < CM; c++) {
-        let tot = 0;
+        // How much of this column is stroke. The floor under it is then set so
+        // that only SHARE of the threads end up inside the strokes: enough to
+        // read as a letter, few enough that each thread is still a thread.
+        let inkRows = 0;
         for (let y = 0; y < HM; y++) {
           let s = 0;
           for (let k = -2; k <= 2; k++)
             s += im[(y * CM + Math.min(CM - 1, Math.max(0, c + k))) * 4 + 3];
-          col[y] = s / 1275 + 0.09;
+          col[y] = s / 1275;
+          inkRows += col[y];
+        }
+        const floor = Math.max(0.09, (inkRows * (1 - share)) / (share * HM));
+        let tot = 0;
+        for (let y = 0; y < HM; y++) {
+          col[y] += floor;
           tot += col[y];
         }
         let y = 0;

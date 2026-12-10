@@ -486,6 +486,20 @@ export default function Home() {
 
   const rise = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
+  const replayIntro = () => {
+    try {
+      sessionStorage.removeItem('intro');
+    } catch {
+      // Storage unavailable: it was never marked as seen, so it plays anyway.
+    }
+    // The intro only opens a first screen, so drop any hash and come back to
+    // the top instead of to wherever the reader was.
+    window.history.scrollRestoration = 'manual';
+    window.history.replaceState(null, '', window.location.pathname);
+    window.scrollTo(0, 0);
+    window.location.reload();
+  };
+
   const closingLine =
     lang === 'ko'
       ? '무엇을 만들었는지보다 왜 그렇게 정했는지가 궁금하시다면'
@@ -945,6 +959,12 @@ export default function Home() {
           </div>
           <p className={styles.copyright}>
             © {new Date().getFullYear()} {data.profile.name[lang]}
+            {/* The opening plays once per session; this is the way back to it.
+                A reload rather than a restart in place, so the dot's own
+                opening line is written again by the dot that lands. */}
+            <button type="button" className={styles.replayIntro} onClick={replayIntro}>
+              {lang === 'ko' ? '인트로 다시 보기' : 'Replay the intro'}
+            </button>
           </p>
         </footer>
       </main>

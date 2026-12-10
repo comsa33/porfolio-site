@@ -1079,3 +1079,33 @@ button.contactLink:hover span {
     padding-top: 6rem;
   }
 }
+
+/* The way back to the opening sequence. It sits on the copyright line as a
+   quiet text control; the padding is its touch target. Hidden for reduced
+   motion, where the opening never plays and the button would do nothing. */
+.replayIntro {
+  margin-left: 1rem;
+  padding: 0.85rem 0;
+  font: inherit;
+  color: var(--ink-tertiary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--dur-instant) var(--ease);
+}
+
+.replayIntro:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .replayIntro:hover {
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replayIntro {
+    display: none;
+  }
+}
