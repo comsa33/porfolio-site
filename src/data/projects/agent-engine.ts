@@ -53,6 +53,15 @@ const project = {
       en: 'Taught a five-hour hands-on session at a client developer training',
     },
   ],
+  posts: [
+    {
+      slug: 'taking-over-the-agent-engine',
+      title: {
+        ko: '넘겨받은 에이전트 편집·실행 엔진의 첫 6주',
+        en: 'The first six weeks with an agent authoring and execution engine I took over',
+      },
+    },
+  ],
   features: [
     'Agent & Chatflow Modes',
     'Performance Budgets in CI',
