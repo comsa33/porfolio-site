@@ -21,24 +21,24 @@ const project = {
   },
   keyAchievements: [
     {
-      ko: '정적 라우터 하나로 모든 에이전트에 A2A 엔드포인트 제공 (에이전트별 API 등록 불필요)',
-      en: 'One static router gives every agent an A2A endpoint, with no per-agent API registration',
+      ko: '에이전트마다 전용 호출 코드가 필요 → A2A를 에이전트 자체에 붙이기로 설계 → 정적 라우터 하나로 모든 에이전트가 워커',
+      en: 'Each agent needed its own calling code → designed A2A onto the agents themselves → one static router makes every agent a worker',
     },
     {
-      ko: 'Agent Card 레지스트리·카탈로그 설계, 설명·사용 기준이 비었거나 예시가 3개 미만인 카드는 등록 거절',
-      en: 'Designed the Agent Card registry and catalog; cards with no description or usage criteria, or fewer than three examples, are rejected',
+      ko: '워커를 구분할 근거는 카드 문구뿐 → 설명·사용 기준이 비었거나 예시가 3개 미만인 카드는 등록 거절',
+      en: 'Card text is all that tells workers apart → cards with no description or usage criteria, or fewer than three examples, are rejected',
     },
     {
       ko: '워커 추가 시 오케스트레이터 코드 수정 없이 다음 턴부터 도구로 노출',
       en: 'New workers appear as tools from the next turn without changing orchestrator code',
     },
     {
-      ko: '호출 상태를 저장하지 않는 HMAC 서명 task_id, 워커별 요청 ID 분리로 연쇄 호출 답변 유실 해결',
-      en: 'Stateless HMAC-signed task_id, and per-worker request IDs that fixed lost answers in chained calls',
+      ko: '연쇄 호출에서 답변이 사라짐 → 워커가 호출자의 요청 ID로 스트림을 닫는 것이 원인 → 워커별 새 ID 발급',
+      en: 'Answers vanished in chained calls → a worker closed the stream under the caller’s request ID → each worker gets a new ID',
     },
     {
-      ko: '개발 클러스터 테스트 대화 77건으로 검증, 워커 호출 문제 8건(필요한 워커를 안 부름·인자 오류)은 워커나 프롬프트 한 곳 단위로 수정',
-      en: 'Verified with 77 test conversations on the dev cluster; the 8 worker-call problems (a needed worker not called, wrong arguments) were each fixed in one worker or one prompt',
+      ko: '개발 클러스터 테스트 대화 77건으로 검증, 워커 호출 문제 8건 수정',
+      en: 'Verified with 77 test conversations on the dev cluster; fixed the 8 worker-call problems found',
     },
   ],
   posts: [

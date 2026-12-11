@@ -11,8 +11,8 @@ const project = {
     en: 'Automated benchmarking of retrieval accuracy and generation quality (sole backend developer)',
   },
   fullDescription: {
-    ko: '에이전트·RAG 품질을 정량 측정하는 평가 서비스의 백엔드를 단독 개발했습니다. 검색 정확도(Recall)와 생성 품질(RAGAS 계열 메트릭)을 자동 측정하고, 평가용 QnA 데이터셋 자동 생성 파이프라인까지 구축했습니다. 이후 관리자 메뉴 기획 리뉴얼을 계기로, 기존 구조를 확장하는 대신 평가 데이터셋·평가 실행·생성 프롬프트·판정 기준을 도메인으로 분리한 DB 기반 v2로 새로 설계해 v1을 대체했고, 평가를 점수에서 원인 진단·전후 비교로 넓혔습니다.',
-    en: 'Sole backend developer of a service that quantifies agent and RAG quality. It automatically measures retrieval accuracy (Recall) and generation quality (RAGAS-family metrics) and includes a pipeline that generates evaluation QnA datasets. When the admin menus were re-planned, I designed a DB-backed v2 anew instead of extending the old structure, separating evaluation datasets, runs, generation prompts, and judgment criteria into their own domains; it replaced the original, and evaluation grew from scores into cause diagnosis and before/after comparison.',
+    ko: '에이전트·RAG 품질을 정량 측정하는 평가 서비스의 백엔드를 단독 개발했습니다. 검색 정확도(Recall)와 생성 품질(RAGAS 계열 메트릭)을 자동 측정하고, 평가용 QnA 데이터셋 자동 생성 파이프라인까지 구축했습니다. 이후 관리자 메뉴 기획 리뉴얼을 계기로, 기존 구조를 확장하는 대신 평가 데이터셋·평가 실행·생성 프롬프트·판정 기준을 도메인으로 분리한 DB 기반 v2로 새로 설계해 v1을 대체했습니다.',
+    en: 'Sole backend developer of a service that quantifies agent and RAG quality. It automatically measures retrieval accuracy (Recall) and generation quality (RAGAS-family metrics) and includes a pipeline that generates evaluation QnA datasets. When the admin menus were re-planned, I designed a DB-backed v2 anew instead of extending the old structure, separating evaluation datasets, runs, generation prompts, and judgment criteria into their own domains; it replaced the original.',
   },
   techStack: ['Python', 'FastAPI', 'SQLAlchemy 2.0 (async)', 'PostgreSQL 16', 'alembic', 'pytest'],
   peekLine: {
@@ -21,32 +21,24 @@ const project = {
   },
   keyAchievements: [
     {
-      ko: 'RAGAS 메트릭 경량 자체 구현 (프롬프트 규격 준수, ragas·langchain 의존을 걷어내 라이브러리 교체 없이 LLM 프로바이더 전환)',
-      en: 'Reimplemented RAGAS metrics in-house (keeping prompt specifications); with no ragas or langchain dependency, LLM providers were switched without replacing a library',
+      ko: '특정 에이전트의 검색 정확도가 이상 → 각주 순번을 문서 id로 읽던 것이 원인 → 100건 중 97건 근거 교정, v2는 각주 파싱을 지표에서 제외',
+      en: 'Odd retrieval scores for one agent → footnote numbers were read as document IDs → evidence corrected in 97 of 100 records; v2 drops footnote parsing from the metrics',
     },
     {
-      ko: '특정 에이전트의 검색 정확도가 이상한 것을 추적해, 답변 각주 순번을 근거 문서 id로 읽던 결함 수정 (실데이터 100건 중 97건의 근거 교정). v2에서는 각주 파싱을 지표 계산에서 뺌',
-      en: 'Traced odd retrieval scores for one agent to footnote numbers being read as document IDs and fixed it (evidence corrected in 97 of 100 real records); v2 takes footnote parsing out of the metrics altogether',
+      ko: '문서 2개 인덱스인데 평가셋 691건이 전부 첫 문서 → 앞에서부터 가져오는 조회가 원인 → 문서별로 고르게 뽑도록 수정',
+      en: 'All 691 items from a two-document index came from the first document → the query took rows from the front → sampling now draws evenly per document',
     },
     {
-      ko: '문서 2개짜리 인덱스로 만든 평가셋 691건이 전부 첫 문서에서만 나온 것을 결과 파일에서 발견, 문서별로 고르게 뽑도록 수정',
-      en: 'Found in the output file that all 691 items generated from a two-document index came from the first document, and changed sampling to draw evenly per document',
+      ko: '관리자 메뉴 기획 리뉴얼 → v1 확장 대신 DB 기반 v2로 새로 설계하기로 판단 → 3주 만에 출시해 v1 대체',
+      en: 'Admin menus re-planned → chose a new DB-backed v2 over extending v1 → released in three weeks, replacing v1',
     },
     {
-      ko: '관리자 메뉴 기획 리뉴얼을 계기로 v1을 확장하지 않고 새로 설계하기로 판단, 기획 미팅에서 첫 정식 출시까지 3주 (평가 데이터셋·실행·생성 프롬프트·판정 기준 도메인 분리, FastAPI + SQLAlchemy 2.0(async) + PostgreSQL)',
-      en: 'When the admin menus were re-planned, chose to design anew instead of extending v1, going from the planning meeting to the first release in three weeks (datasets, runs, generation prompts, and judgment criteria as separate domains; FastAPI + SQLAlchemy 2.0 (async) + PostgreSQL)',
+      ko: '"검수한 평가셋인데 왜 검색이 다 못 찾나"는 고객 질문 → 놓친 행을 원인별로 분류 → 근거 원문과 함께 보여 주는 진단·비교 리포트',
+      en: 'Clients asked why retrieval misses rows in a checked set → missed rows classified by cause → diagnosis and comparison reports with the source text alongside',
     },
     {
-      ko: '실행 시점 설정·판정 기준·인덱스를 값으로 저장해 과거 평가를 그대로 재현, 전역 실행 큐와 구조화된 실행 오류로 평가 이력 추적',
-      en: 'Run-time config, criteria, and index are stored as values so past evaluations reproduce exactly; a global run queue and structured run errors keep the history traceable',
-    },
-    {
-      ko: '"사람이 검수한 평가셋인데 검색이 다 못 찾는다"를 고객에게 설명할 수 있게, 놓친 행을 데이터 오류·숨은 정답 근거·중복·검색 누락으로 분류하고 판정 원문을 함께 남김. 전략·버전별 결과 비교 리포트 추가',
-      en: 'To explain to clients why retrieval misses rows in a human-checked set, missed rows are classified as data error, hidden gold, duplicate, or retrieval miss, with the judged source text kept alongside; added strategy and version comparison reports',
-    },
-    {
-      ko: '고객사가 정한 모델 배포 이름 때문에 판정이 전 행 오류로 끝난 문제를, 이름 규칙을 넓히는 대신 플랫폼에 등록된 모델 속성으로 판단하게 바꿔 해결',
-      en: 'When a client-chosen model deployment name made every judgment fail, switched from name rules to the model attributes registered on the platform instead of widening the rules',
+      ko: 'RAGAS 지표를 라이브러리 없이 자체 구현 → 라이브러리 교체 없이 LLM 프로바이더 전환',
+      en: 'RAGAS metrics reimplemented without the library → LLM providers switched without replacing a library',
     },
   ],
   features: [

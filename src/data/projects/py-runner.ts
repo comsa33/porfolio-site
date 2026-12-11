@@ -21,28 +21,24 @@ const project = {
   },
   keyAchievements: [
     {
-      ko: '프로토타입 단계에 합류해 여러 고객사 프로젝트가 함께 쓰는 공통 실행 런타임으로 키움 (주 개발자)',
-      en: 'Joined at the prototype stage and grew it into the shared execution runtime behind multiple client projects (lead developer)',
+      ko: '프로토타입 단계에 합류해 여러 고객사가 함께 쓰는 공통 실행 런타임으로 키움 (주 개발자)',
+      en: 'Joined at the prototype stage and grew it into the shared runtime behind multiple client projects (lead developer)',
     },
     {
-      ko: '파일 감시 방식이던 배포를 Redis Pub/Sub 이벤트 + 분산 락 구조로 전환해 멀티 파드 동기화. 2파드 중 1파드만 배포되던 버그를 찾아 고치고, 파드별 반영 여부를 돌려주는 배포 상태 API 추가',
-      en: 'Replaced file-watching deploys with Redis Pub/Sub events and a distributed lock for multi-pod sync; found and fixed a bug where only one of two pods deployed, and added a deploy-status API that reports per-pod results',
+      ko: '파일 감시 배포는 멀티 파드에 맞지 않음 → Redis Pub/Sub 이벤트 + 분산 락으로 전환 → 재시작 없이 전 파드 배포',
+      en: 'File-watching deploys did not fit multiple pods → moved to Redis Pub/Sub events and a distributed lock → restart-free deploys on every pod',
     },
     {
-      ko: '고객 환경에서 정상 요청의 0.4%가 500으로 끝나던 문제를 로그와 재현으로 Redis 연결 풀 고갈까지 좁혀 수정 (동시 600건 시험에서 500 응답 118건 → 0건), 고객사마다 다른 4개 버전에 같은 수정을 내보냄',
-      en: 'Narrowed a client-site issue, 0.4% of normal requests ending in 500, down to Redis connection-pool exhaustion through logs and reproduction and fixed it (500s in a 600-concurrent test: 118 to 0), shipping the same fix to four versions in use at different clients',
+      ko: '2파드 중 1파드만 배포되는 버그 → 멱등성 키가 전역이던 것이 원인 → 파드별 키로 수정, 파드별 배포 상태 API 추가',
+      en: 'Only one of two pods deployed → the idempotency key was global → made it per-pod and added a per-pod deploy-status API',
     },
     {
-      ko: 'FastAPI 서브앱 동적 로딩으로 사용자 정의 에이전트 API·커스텀 LLM·알고리즘 스크립트를 재시작 없이 배포',
-      en: 'Dynamic FastAPI sub-app loading deploys user-defined agent APIs, custom LLMs, and algorithm scripts without a restart',
+      ko: '고객 환경에서 정상 요청의 0.4%가 500 → 로그·재현으로 Redis 연결 풀 고갈 확인 → 수정 후 4개 버전에 배포',
+      en: '0.4% of normal requests ended in 500 at a client site → logs and reproduction pointed to Redis pool exhaustion → fixed and shipped to four versions',
     },
     {
-      ko: '에이전트 간 응답과 샌드박스 로그를 Redis Stream으로 중계하는 SSE 스트리밍',
-      en: 'SSE streaming that relays agent-to-agent responses and sandbox logs over Redis Streams',
-    },
-    {
-      ko: '샌드박스 로그 송신부와 웹 IDE 서버의 로그 추가 API(중복 제거·크기 상한·롤오버) 구현, 테스트 2.2만 줄 이상 작성. 단위 테스트가 CI에서 돌지 않던 것을 찾아 CI에 넣음',
-      en: 'Built the sandbox log sender and the web IDE server’s log append API (dedup, size caps, rollover); wrote 22k+ lines of tests, and put unit tests into CI after finding they never ran there',
+      ko: 'FastAPI 서브앱 동적 로딩으로 에이전트 API·커스텀 LLM·알고리즘을 재시작 없이 배포',
+      en: 'Dynamic FastAPI sub-app loading deploys agent APIs, custom LLMs, and algorithms without a restart',
     },
   ],
   posts: [
