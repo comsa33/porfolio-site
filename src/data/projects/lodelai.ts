@@ -34,6 +34,22 @@ const project = {
       en: 'Requests are either questions or tasks; a question only allows reading and answering',
     },
   ],
+  posts: [
+    {
+      slug: 'people-are-the-bottleneck',
+      title: {
+        ko: '에이전트끼리 주고받는 메시지에서 사람 확인을 뺐다',
+        en: 'Taking the human out of agent-to-agent messages',
+      },
+    },
+    {
+      slug: 'agent-sessions-as-a-team',
+      title: {
+        ko: 'Claude Code 세션 여럿에 역할을 나눠 lodelai를 만드는 방식',
+        en: 'How lodelai gets built by Claude Code sessions split into roles',
+      },
+    },
+  ],
   features: [
     'Agent-to-Agent Messaging',
     'Policy-based Safety',
