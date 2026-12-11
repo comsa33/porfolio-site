@@ -33,8 +33,8 @@ const project = {
       en: 'Joined over performance problems → found bottlenecks by measurement and fixed them → in the first week, 5.85 to 42 TPS and p95 1.5s with 50 users in the editor',
     },
     {
-      ko: '고쳐도 다시 느려질 위험 → 실행 1건의 SQL·외부 호출 수를 테스트 예산으로 고정 → 성능 회귀를 CI에서 차단',
-      en: 'Fixes could regress → SQL and external-call counts per run pinned as test budgets → CI blocks performance regressions',
+      ko: '실행 1건의 SQL·외부 호출 수를 테스트 예산으로 고정해 성능 회귀를 CI에서 차단',
+      en: 'SQL and external-call counts per run are pinned as test budgets, so CI blocks performance regressions',
     },
     {
       ko: '고객사 환경에서 모델 호출 실패 → 프록시가 120초에 끊는 것이 원인 → 직접 호출로 바꾸고, 이미 돌았을 수 있는 timeout은 재시도 안 함',
@@ -45,8 +45,8 @@ const project = {
       en: 'Code editing sent users to a separate IDE server → decided the engine should hold the code → editing, test calls, and deploys on one screen',
     },
     {
-      ko: '커스텀 fork 제품으로 둘지 고민 → 플랫폼의 엔진으로 흡수하기로 결정 → 자체 로그인 제거, 앱 모드 5개 → 2개',
-      en: 'Customized fork or platform engine → chose to absorb it as the engine → upstream login removed, app modes cut from five to two',
+      ko: '커스텀 fork 제품 대신 플랫폼의 엔진으로 흡수하기로 결정 → 자체 로그인 제거, 앱 모드 5개 → 2개',
+      en: 'Chose to absorb it as the platform’s engine instead of shipping a customized fork → upstream login removed, app modes cut from five to two',
     },
   ],
   posts: [

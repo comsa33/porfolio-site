@@ -21,8 +21,8 @@ const project = {
   },
   keyAchievements: [
     {
-      ko: '특정 에이전트의 검색 정확도가 이상 → 각주 순번을 문서 id로 읽던 것이 원인 → 100건 중 97건 근거 교정, v2는 각주 파싱을 지표에서 제외',
-      en: 'Odd retrieval scores for one agent → footnote numbers were read as document IDs → evidence corrected in 97 of 100 records; v2 drops footnote parsing from the metrics',
+      ko: '에이전트 답변의 각주 순번을 문서 id로 읽던 결함 수정 → 100건 중 97건 근거 교정, v2는 각주 파싱을 지표에서 제외',
+      en: 'Fixed footnote numbers in agent answers being read as document IDs → evidence corrected in 97 of 100 records; v2 drops footnote parsing from the metrics',
     },
     {
       ko: '문서 2개 인덱스인데 평가셋 691건이 전부 첫 문서 → 앞에서부터 가져오는 조회가 원인 → 문서별로 고르게 뽑도록 수정',
@@ -33,12 +33,12 @@ const project = {
       en: 'Admin menus re-planned → chose a new DB-backed v2 over extending v1 → released in three weeks, replacing v1',
     },
     {
-      ko: '"검수한 평가셋인데 왜 검색이 다 못 찾나"는 고객 질문 → 놓친 행을 원인별로 분류 → 근거 원문과 함께 보여 주는 진단·비교 리포트',
-      en: 'Clients asked why retrieval misses rows in a checked set → missed rows classified by cause → diagnosis and comparison reports with the source text alongside',
+      ko: '사람이 검수한 평가셋에서도 검색이 놓치는 행이 남음 → 놓친 행을 원인별로 분류 → 근거 원문과 함께 보여 주는 진단·비교 리포트',
+      en: 'Retrieval still missed rows in a human-checked set → missed rows classified by cause → diagnosis and comparison reports with the source text alongside',
     },
     {
-      ko: 'RAGAS 지표를 라이브러리 없이 자체 구현 → 라이브러리 교체 없이 LLM 프로바이더 전환',
-      en: 'RAGAS metrics reimplemented without the library → LLM providers switched without replacing a library',
+      ko: 'RAGAS 지표를 라이브러리 없이 자체 구현, 이후 LLM 프로바이더 전환을 라이브러리 교체 없이 진행',
+      en: 'RAGAS metrics reimplemented without the library; later LLM provider switches needed no library replacement',
     },
   ],
   features: [

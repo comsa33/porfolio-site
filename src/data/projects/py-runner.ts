@@ -25,16 +25,16 @@ const project = {
       en: 'Joined at the prototype stage and grew it into the shared runtime behind multiple client projects (lead developer)',
     },
     {
-      ko: '파일 감시 배포는 멀티 파드에 맞지 않음 → Redis Pub/Sub 이벤트 + 분산 락으로 전환 → 재시작 없이 전 파드 배포',
-      en: 'File-watching deploys did not fit multiple pods → moved to Redis Pub/Sub events and a distributed lock → restart-free deploys on every pod',
+      ko: '파일 감시 방식이던 배포를 Redis Pub/Sub 이벤트 + 분산 락으로 전환 → 재시작 없이 전 파드 배포',
+      en: 'Moved file-watching deploys to Redis Pub/Sub events and a distributed lock → restart-free deploys on every pod',
     },
     {
       ko: '2파드 중 1파드만 배포되는 버그 → 멱등성 키가 전역이던 것이 원인 → 파드별 키로 수정, 파드별 배포 상태 API 추가',
       en: 'Only one of two pods deployed → the idempotency key was global → made it per-pod and added a per-pod deploy-status API',
     },
     {
-      ko: '고객 환경에서 정상 요청의 0.4%가 500 → 로그·재현으로 Redis 연결 풀 고갈 확인 → 수정 후 4개 버전에 배포',
-      en: '0.4% of normal requests ended in 500 at a client site → logs and reproduction pointed to Redis pool exhaustion → fixed and shipped to four versions',
+      ko: '고객 환경에서 정상 요청의 0.4%가 500 → 로그·재현으로 Redis 연결 풀 고갈 확인 → 수정해 4개 버전에 배포 (동시 600건 시험에서 500 응답 118 → 0)',
+      en: '0.4% of normal requests ended in 500 at a client site → logs and reproduction pointed to Redis pool exhaustion → fixed and shipped to four versions (500s in a 600-concurrent test: 118 to 0)',
     },
     {
       ko: 'FastAPI 서브앱 동적 로딩으로 에이전트 API·커스텀 LLM·알고리즘을 재시작 없이 배포',
