@@ -17,7 +17,7 @@ sequenceDiagram
                 W->>LG: System prompt + extra instructions + chunk text
                 LG-->>W: QnA JSON
                 alt Schema validation passes
-                    W->>W: Store generated item (source chunk = gold passage)
+                    W->>W: Store generated item (passages the answer used = gold)
                 else
                     W->>W: Retry → log an issue when exhausted
                 end

@@ -11,10 +11,17 @@ const project = {
     en: 'A user-memory service split into short-term context (STM) and long-term memory (LTM) — owned the LTM side',
   },
   fullDescription: {
-    ko: '에이전트가 턴·세션을 넘어 사용자 맥락을 유지하도록 하는 독립 사용자 기억 서비스입니다. 현재 대화를 토큰 예산 안에서 원문 또는 압축본으로 제공하는 단기 컨텍스트(STM)와, 사용자 취향·지난 대화를 저장·검색하는 장기기억(LTM)으로 분리했습니다. 실사용 로그에서 무한 누적(append-only) 구조가 컨텍스트를 오염시키는 문제를 확인해 카테고리 관리형으로 재설계했고, PostgreSQL(pgvector) 기반으로 구현했습니다.',
-    en: 'A standalone user-memory service that lets agents retain user context across turns and sessions. It splits into short-term context (STM), which serves the current conversation verbatim or compacted within a token budget, and long-term memory (LTM), which stores and retrieves user preferences and past conversations. Production logs showed append-only accumulation polluting context, so it was redesigned around managed categories and built on PostgreSQL (pgvector).',
+    ko: '에이전트가 턴·세션을 넘어 사용자 맥락을 유지하도록 하는 독립 사용자 기억 서비스입니다. 현재 대화를 토큰 예산 안에서 원문 또는 압축본으로 제공하는 단기 컨텍스트(STM)와, 사용자 취향·지난 대화를 저장·검색하는 장기기억(LTM)으로 분리했습니다. 개발 환경 대화 로그로 회상 품질을 재 보니 자동 추출 기억이 화자를 뒤섞어 답변을 악화시키고 있어, 사용자 속성은 에이전트가 직접 쓰는 카테고리 기억으로, 지난 대화는 자동 추출 기억으로 나눠 재설계했고 PostgreSQL(pgvector) 기반으로 구현했습니다.',
+    en: 'A standalone user-memory service that lets agents retain user context across turns and sessions. It splits into short-term context (STM), which serves the current conversation verbatim or compacted within a token budget, and long-term memory (LTM), which stores and retrieves user preferences and past conversations. Measuring recall quality on dev-environment conversation logs showed auto-extracted memories mixing up speakers and making answers worse, so it was redesigned: user attributes go into category memories the agent writes itself, past conversations into auto-extracted memories, built on PostgreSQL (pgvector).',
   },
-  techStack: ['Python 3.13', 'FastAPI', 'PostgreSQL (pgvector)', 'mem0 (vendored)', 'MCP', 'Redis'],
+  techStack: [
+    'Python 3.13',
+    'FastAPI',
+    'PostgreSQL (pgvector · pg_trgm)',
+    'mem0 (vendored)',
+    'MCP',
+    'Redis Stream',
+  ],
   peekLine: {
     ko: '저장 전 독립 판정 LLM이 검증해 기억 오염 루프를 쓰기 시점에 끊는다',
     en: 'An independent judge LLM verifies each memory before it is stored.',
@@ -25,8 +32,8 @@ const project = {
       en: 'An independent judge LLM verifies extracted memories before storage (criteria: attribution and novelty), so assistant suggestions are not saved as the user’s own and repeated in later extractions',
     },
     {
-      ko: '선호·대상·환경·교훈 4개 카테고리로 기억 관리, 에이전트가 저장·갱신·삭제하는 기억 도구를 MCP로 제공',
-      en: 'Memory managed in four categories (preference, focus, context, learning); tools for the agent to store, update, and delete memories over MCP',
+      ko: '선호·관심사·환경·교훈 4개 카테고리로 기억 관리, 에이전트가 검색·저장·정정하는 기억 도구를 MCP로 제공',
+      en: 'Memory managed in four categories (preference, focus, context, learning); tools for the agent to search, store, and correct memories over MCP',
     },
     {
       ko: '매 턴 주입하는 기억에 글자·건수 상한, 잘린 경우 모델에 고지',
@@ -37,12 +44,16 @@ const project = {
       en: 'Normalized per-entry-point user identifiers in one layer so a user’s memory doesn’t split in two; organization scope excluded for privacy',
     },
     {
-      ko: '오픈소스 메모리 엔진(mem0) 벤더링, 검증 게이트·어댑터는 바깥 계층에서 연결',
-      en: 'Vendored the mem0 memory engine; the gate and adapters attach from an outer layer',
+      ko: '오픈소스 메모리 엔진(mem0) 벤더링, 검증 게이트·어댑터는 바깥 계층에서 연결해 벤더 수정 최소화',
+      en: 'Vendored the mem0 memory engine; the gate and adapters attach from an outer layer to keep vendor changes minimal',
     },
     {
-      ko: '백그라운드 적재·보존 스윕 워커, 재배포 없이 프롬프트·정책을 바꾸는 관리자 런타임 설정',
-      en: 'Background ingest and retention-sweep workers; admin runtime settings swap prompts and policies without a redeploy',
+      ko: '매 턴이 아니라 N턴 묶음으로 적재해 추출 토큰 절감, 원문은 복제하지 않고 커서로 원본 저장소에서 재조회',
+      en: 'Ingests in N-turn batches instead of every turn to cut extraction tokens; raw text is never copied, only re-read from the source store past a cursor',
+    },
+    {
+      ko: '백그라운드 적재·보존 스윕 워커, 재배포 없이 추출 지시·모델·보존 기간을 바꾸는 관리자 런타임 설정',
+      en: 'Background ingest and retention-sweep workers; admin runtime settings swap the extraction instruction, models, and retention without a redeploy',
     },
   ],
   posts: [
@@ -79,7 +90,7 @@ const project = {
     'STM/LTM Split',
     'Write-time Verification Gate',
     'Injection Budgeting',
-    'Memory CRUD Tools (MCP)',
+    'Memory Tools (MCP)',
     'Managed Memory Categories',
   ],
   company: {
@@ -98,8 +109,8 @@ const project = {
           en: 'Per-turn Recall Flow',
         },
         description: {
-          ko: '대화 오케스트레이터가 매 턴 카테고리 기억 전량과 현재 대화(예산 초과 시 압축본)를 받아 프롬프트를 조립하고, 모델은 필요할 때만 MCP 도구로 기억을 검색·저장하는 흐름. 적재는 신호 한 번으로 끝나 응답을 막지 않습니다.',
-          en: 'Each turn the orchestrator assembles the prompt from all category memories and the current conversation (compacted when over budget); the model reaches for MCP memory tools only when needed. Ingest is a single signal that never blocks the response.',
+          ko: '대화 오케스트레이터가 매 턴 카테고리 기억 전량과 현재 대화(예산 초과 시 압축본)를 받아 프롬프트를 조립하고, 모델은 필요할 때만 MCP 도구로 기억을 검색·저장하는 흐름. 적재는 신호 한 번으로 끝나 응답을 막지 않습니다. 현재 대화(STM) 구간은 동료 담당입니다.',
+          en: 'Each turn the orchestrator assembles the prompt from all category memories and the current conversation (compacted when over budget); the model reaches for MCP memory tools only when needed. Ingest is a single signal that never blocks the response. The current-conversation (STM) part is a colleague’s.',
         },
         mermaidFilePath: {
           ko: '/architecture/agent-memory/recall-sequence.mmd',
@@ -112,8 +123,8 @@ const project = {
           en: 'Memory Ingest Pipeline',
         },
         description: {
-          ko: '대화 원문을 서비스 DB에 복제하지 않고 커서 기반으로 원본 저장소에서 재조회해 N턴씩 묶어 추출하는 파이프라인. 추출 게이트가 저장 전에 오염을 차단하고, 실패 시 커서를 옮기지 않아 재시도가 멱등입니다.',
-          en: 'Conversation text is never replicated — the pipeline re-reads the source store past a cursor and extracts in N-turn batches. The extraction gate blocks contamination before storage, and the cursor holds back on failure so retries stay idempotent.',
+          ko: '대화 원문을 서비스 DB에 복제하지 않고 커서 기반으로 원본 저장소에서 재조회해 N턴씩 묶어 추출하는 파이프라인. 추출 게이트(판정 LLM + 기존 기억과의 유사도 0.85 중복 필터)가 저장 전에 오염을 차단하고, 실패 시 커서를 옮기지 않아 재시도가 멱등입니다.',
+          en: 'Conversation text is never replicated — the pipeline re-reads the source store past a cursor and extracts in N-turn batches. The extraction gate (a judge LLM plus a 0.85-similarity duplicate filter against existing memories) blocks contamination before storage, and the cursor holds back on failure so retries stay idempotent.',
         },
         mermaidFilePath: {
           ko: '/architecture/agent-memory/ingest-pipeline.mmd',

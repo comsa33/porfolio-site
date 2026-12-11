@@ -11,31 +11,22 @@ const project = {
     en: 'Automated benchmarking of retrieval accuracy and generation quality (sole backend developer)',
   },
   fullDescription: {
-    ko: '에이전트·RAG 품질을 정량 측정하는 평가 서비스의 백엔드를 단독 개발했습니다. 검색 정확도(Recall)와 생성 품질(RAGAS 계열 메트릭)을 자동 측정하고, 평가용 QnA 데이터셋 자동 생성 파이프라인까지 구축했습니다. 현재는 평가 데이터셋·평가 실행·생성 프롬프트·판정 기준을 도메인으로 분리한 DB 기반 v2로 전면 재설계해 기존 버전과 병행 운영 중입니다.',
-    en: 'Sole backend developer of a service that quantifies agent and RAG quality. It automatically measures retrieval accuracy (Recall) and generation quality (RAGAS-family metrics) and includes a pipeline that generates evaluation QnA datasets. It has since been redesigned from the ground up as a DB-backed v2 that separates evaluation datasets, runs, generation prompts, and judgment criteria into their own domains, running alongside the original.',
+    ko: '에이전트·RAG 품질을 정량 측정하는 평가 서비스의 백엔드를 단독 개발했습니다. 검색 정확도(Recall)와 생성 품질(RAGAS 계열 메트릭)을 자동 측정하고, 평가용 QnA 데이터셋 자동 생성 파이프라인까지 구축했습니다. 이후 평가 데이터셋·평가 실행·생성 프롬프트·판정 기준을 도메인으로 분리한 DB 기반 v2로 전면 재설계해 v1을 대체했습니다.',
+    en: 'Sole backend developer of a service that quantifies agent and RAG quality. It automatically measures retrieval accuracy (Recall) and generation quality (RAGAS-family metrics) and includes a pipeline that generates evaluation QnA datasets. It has since been redesigned from the ground up as a DB-backed v2 that separates evaluation datasets, runs, generation prompts, and judgment criteria into their own domains, replacing the original.',
   },
-  techStack: [
-    'Python',
-    'FastAPI',
-    'SQLAlchemy 2.0 (async)',
-    'PostgreSQL 16',
-    'Elasticsearch',
-    'Redis',
-    'Kubernetes',
-    'pytest',
-  ],
+  techStack: ['Python', 'FastAPI', 'SQLAlchemy 2.0 (async)', 'PostgreSQL 16', 'alembic', 'pytest'],
   peekLine: {
     ko: 'RAGAS 지표를 자체 구현해 버전·프로바이더 종속을 걷어냈다',
     en: 'Reimplemented the RAGAS metrics in-house, removing version and provider lock-in.',
   },
   keyAchievements: [
     {
-      ko: 'RAGAS 메트릭 경량 자체 구현 (프롬프트 규격 준수, 라이브러리 버전·프로바이더 종속 없음)',
+      ko: 'RAGAS 메트릭 경량 자체 구현 (프롬프트 규격 준수, ragas·langchain 의존을 걷어내 라이브러리 버전·프로바이더 종속 없음)',
       en: 'Reimplemented RAGAS metrics in-house (keeping prompt specifications) to remove version and provider lock-in',
     },
     {
-      ko: '특정 서비스의 Recall이 0으로 잘못 계산되던 결함 수정 (실데이터 97/100건 교정)',
-      en: 'Fixed a defect that computed Recall as 0 for certain services (97 of 100 real records corrected)',
+      ko: '에이전트 답변의 각주 순번을 문서 id로 잘못 읽어 Recall이 틀리게 계산되던 결함 수정 (실데이터 97/100건 교정)',
+      en: 'Fixed a defect that misread footnote numbers in agent answers as document IDs and miscomputed Recall (97 of 100 real records corrected)',
     },
     {
       ko: 'v2 재설계 (평가 데이터셋·실행·생성 프롬프트·판정 기준 도메인 분리, FastAPI + SQLAlchemy 2.0(async) + PostgreSQL, alembic 마이그레이션)',
@@ -44,6 +35,10 @@ const project = {
     {
       ko: '실행 시점 판정 기준 스냅샷·전역 실행 큐·구조화된 실행 오류로 평가 이력 추적, 검색·응답·판정 워커의 gold 대조·판정 분류·집계 로직 공통화',
       en: 'Traceable evaluation history via run-time criteria snapshots, a global run queue, and structured run errors; retrieval, response, and judgment workers share gold comparison, classification, and aggregation',
+    },
+    {
+      ko: '판정 결과를 검색 실패·근거 부족·검색 노이즈·할루시네이션 등으로 분류해 검색 → 생성 → 판정 중 어디가 무너졌는지 짚는 진단 기능',
+      en: 'Diagnostics that classify verdicts (retrieval miss, insufficient evidence, retrieval noise, hallucination, and more) to show whether retrieval, generation, or judgment broke',
     },
   ],
   features: [
@@ -111,8 +106,8 @@ const project = {
           en: 'Evaluation Dataset Generation',
         },
         description: {
-          ko: '문서 저장소에서 표본을 추출해 LLM으로 QnA를 생성하고, 스키마 검증·중복 제거를 거쳐 사람 검토 후 데이터셋에 반영하는 파이프라인. 생성에 사용한 청크가 그대로 정답 근거(gold)가 되어 검색 평가와 연결됩니다.',
-          en: 'Samples documents, generates QnA with an LLM, and applies items to the dataset after schema validation, deduplication, and human review. The source chunk of each item becomes its gold passage, linking generation directly to retrieval evaluation.',
+          ko: '문서 저장소에서 표본을 추출해 LLM으로 QnA를 생성하고, 스키마 검증과 사람 검토를 거쳐 데이터셋에 반영하는 파이프라인. 답변에 실제로 쓰인 패시지가 정답 근거(gold)가 되어 검색 평가와 연결됩니다.',
+          en: 'Samples documents, generates QnA with an LLM, and applies items to the dataset after schema validation and human review. The passages an answer actually used become its gold, linking generation to retrieval evaluation.',
         },
         mermaidFilePath: {
           ko: '/architecture/evaluator/dataset-generation.mmd',

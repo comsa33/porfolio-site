@@ -14,15 +14,7 @@ const project = {
     ko: '멀티팟 환경에서 AI 에이전트를 동적으로 등록·배포·실행하는 실행 런타임입니다. 에이전트 관리 서버와 프로덕션·개발 샌드박스를 3개 프로세스로 나눈 구조 위에서 Redis Pub/Sub 동기화와 FastAPI 서브앱 동적 로딩으로 서버 재시작 없이 배포합니다.',
     en: 'An execution runtime that registers, deploys, and runs AI agents dynamically across pods. Three separate server processes — agent management, production sandbox, dev sandbox — with Redis Pub/Sub synchronization and dynamic FastAPI sub-app loading deploy changes without a restart.',
   },
-  techStack: [
-    'Python',
-    'FastAPI',
-    'Kubernetes',
-    'Redis (Pub/Sub·Stream)',
-    'Elasticsearch',
-    'MongoDB',
-    'pytest',
-  ],
+  techStack: ['Python', 'FastAPI', 'Kubernetes', 'Redis (Pub/Sub·Stream)', 'pytest'],
   peekLine: {
     ko: '여러 고객사 프로젝트가 함께 쓰는 공통 실행 런타임, 주 개발자',
     en: 'The shared execution runtime behind multiple client projects; lead developer.',
@@ -33,20 +25,20 @@ const project = {
       en: 'The shared execution runtime behind multiple client projects (lead developer)',
     },
     {
-      ko: 'Redis Pub/Sub 이벤트 버스로 멀티 파드 배포 동기화, 분산 락으로 동시 배포 시 버전 유실 방지',
-      en: 'Multi-pod deployment sync over a Redis Pub/Sub event bus, with a distributed lock that keeps concurrent deploys from losing versions',
+      ko: 'Redis Pub/Sub 이벤트 버스로 멀티 파드 배포 동기화, 분산 락·Redis 트랜잭션으로 동시 배포 시 버전 유실 방지',
+      en: 'Multi-pod deployment sync over a Redis Pub/Sub event bus, with a distributed lock and Redis transactions that keep concurrent deploys from losing versions',
     },
     {
       ko: 'FastAPI 서브앱 동적 로딩으로 사용자 정의 에이전트 API·커스텀 LLM·알고리즘 스크립트를 재시작 없이 배포',
       en: 'Dynamic FastAPI sub-app loading deploys user-defined agent APIs, custom LLMs, and algorithm scripts without a restart',
     },
     {
-      ko: '프로바이더 무관 LLM 어댑터 계층 (Azure/AWS Bedrock/Anthropic/Google/OpenAI) + Redis Stream 기반 SSE 토큰 스트리밍',
-      en: 'Provider-agnostic LLM adapter layer (Azure/AWS Bedrock/Anthropic/Google/OpenAI) with Redis Stream-backed SSE token streaming',
+      ko: '에이전트 간 응답과 샌드박스 로그를 Redis Stream으로 중계하는 SSE 스트리밍',
+      en: 'SSE streaming that relays agent-to-agent responses and sandbox logs over Redis Streams',
     },
     {
-      ko: '샌드박스 로그 송신부와 서버 쪽 로그 추가 API(중복 제거·크기 상한) 구현, 핵심 모듈 테스트 1.6만 줄 이상 작성',
-      en: 'Built the sandbox log sender and the server-side log append API (dedup, size caps); wrote 16k+ lines of core-module tests',
+      ko: '샌드박스 로그 송신부와 웹 IDE 서버의 로그 추가 API(중복 제거·크기 상한·롤오버) 구현, 테스트 2.2만 줄 이상 작성',
+      en: 'Built the sandbox log sender and the web IDE server’s log append API (dedup, size caps, rollover); wrote 22k+ lines of tests',
     },
   ],
   posts: [
@@ -134,7 +126,7 @@ async def safe_deploy(agent_id, version):
     return versions
 \`\`\`
 
-**핵심 개념**: Mutual Exclusion (상호 배제) + CAP 이론 적용`,
+**핵심 개념**: Mutual Exclusion (상호 배제) · 개념을 단순화한 예시`,
           en: `\`\`\`python
 async def safe_deploy(agent_id, version):
     async with RedisLock(f"deploy:{agent_id}") as lock:
@@ -154,18 +146,12 @@ async def safe_deploy(agent_id, version):
     return versions
 \`\`\`
 
-**Core Concepts**: Mutual Exclusion + CAP Theorem`,
+**Core Concept**: Mutual Exclusion · simplified example`,
         },
-        csFoundations: [
-          'Distributed Lock',
-          'Race Condition',
-          'Mutual Exclusion',
-          'CAP Theorem',
-          'Type Safety',
-        ],
+        csFoundations: ['Distributed Lock', 'Race Condition', 'Mutual Exclusion', 'Type Safety'],
         impact: {
-          ko: '**성과**: 도입 후 동시 배포로 인한 버전 유실 재발 없음.',
-          en: '**Impact**: No version loss from concurrent deploys since the fix.',
+          ko: '**성과**: 락과 Redis 트랜잭션으로 동시 배포 경로를 직렬화.',
+          en: '**Impact**: Concurrent deploy paths are serialized by the lock and a Redis transaction.',
         },
         commits: ['942909a', '76dfbc3'],
       },

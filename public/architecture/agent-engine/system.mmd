@@ -11,8 +11,9 @@ flowchart LR
 
     subgraph E[에이전트 편집·실행 엔진]
         ED --> API[API 서버<br/>편집 API · 실행 API]
-        API --> Q[작업 큐]
+        API -->|Chatflow| Q[작업 큐]
         Q --> EN[실행 엔진<br/>그래프 · 노드 실행]
+        API -->|Agent| EN
         EN -- 노드 이벤트 --> ST[이벤트 스트림]
         ST --> API
         API --> DB[(저장소<br/>앱 · 버전 · 실행 기록)]

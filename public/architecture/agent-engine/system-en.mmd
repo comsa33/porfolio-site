@@ -11,8 +11,9 @@ flowchart LR
 
     subgraph E[Agent authoring and execution engine]
         ED --> API[API server<br/>authoring API · run API]
-        API --> Q[Job queue]
+        API -->|Chatflow| Q[Job queue]
         Q --> EN[Execution engine<br/>graph · node runs]
+        API -->|Agent| EN
         EN -- node events --> ST[Event stream]
         ST --> API
         API --> DB[(Storage<br/>apps · versions · run records)]
