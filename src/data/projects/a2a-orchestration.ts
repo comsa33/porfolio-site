@@ -11,8 +11,8 @@ const project = {
     en: 'Purpose-built agents split into A2A workers that an orchestrator picks from',
   },
   fullDescription: {
-    ko: '실행 런타임의 에이전트들이 A2A v1.0(JSON-RPC)으로 서로를 부를 수 있게 런타임 쪽 A2A 서버·Agent Card 레지스트리·카탈로그를 설계·구현했습니다. 목적마다 따로 만들던 RAG·첨부 검색·웹검색 에이전트를 작은 워커로 나누고, 워커의 Agent Card를 LLM 도구로 바꿔 부르는 오케스트레이터를 샌드박스 코드로 먼저 짜서 검증했습니다. 대화 서비스에 들어간 오케스트레이터는 채팅 엔진 팀이 구현했습니다.',
-    en: 'Designed and built the runtime side of A2A v1.0 (JSON-RPC) calls between agents: the A2A server, the Agent Card registry, and the catalog. I split RAG, attachment-search, and web-search agents, once built per purpose, into small workers and first proved the orchestrator, which turns its workers’ Agent Cards into LLM tools, as sandbox code. The orchestrator that shipped in the chat service was built by the chat-engine team.',
+    ko: '실행 런타임의 에이전트들이 A2A v1.0(JSON-RPC)으로 서로를 부를 수 있게 런타임 쪽 A2A 서버·Agent Card 레지스트리·카탈로그를 설계·구현했습니다. 목적마다 따로 만들던 RAG·첨부 검색·웹검색 에이전트를 작은 워커로 나누고, 워커의 Agent Card를 LLM 도구로 바꿔 부르는 참조 오케스트레이터를 직접 만들어 검증했습니다. 채팅 엔진 팀이 이 루프를 대화 서비스의 정식 기능으로 옮겼습니다.',
+    en: 'Designed and built the runtime side of A2A v1.0 (JSON-RPC) calls between agents: the A2A server, the Agent Card registry, and the catalog. I split RAG, attachment-search, and web-search agents, once built per purpose, into small workers and built a reference orchestrator, which turns its workers’ Agent Cards into LLM tools, to prove the loop. The chat-engine team then moved that loop into the chat service as the shipped feature.',
   },
   techStack: ['Python', 'FastAPI', 'A2A v1.0 (JSON-RPC)', 'Redis', 'SSE', 'LLM Tool Calling'],
   peekLine: {
@@ -37,8 +37,8 @@ const project = {
       en: 'Stateless HMAC-signed task_id, and per-worker request IDs that fixed lost answers in chained calls',
     },
     {
-      ko: '개발 클러스터 테스트 대화 77건에서 엉뚱한 워커 선택 0건, 실패 8건은 워커나 프롬프트 한 곳 단위로 수정',
-      en: 'No wrong-worker picks across 77 test conversations on the dev cluster; the 8 failures were each fixed in one worker or one prompt',
+      ko: '개발 클러스터 테스트 대화 77건으로 검증, 워커 호출 문제 8건(필요한 워커를 안 부름·인자 오류)은 워커나 프롬프트 한 곳 단위로 수정',
+      en: 'Verified with 77 test conversations on the dev cluster; the 8 worker-call problems (a needed worker not called, wrong arguments) were each fixed in one worker or one prompt',
     },
   ],
   posts: [

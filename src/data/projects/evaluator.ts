@@ -11,8 +11,8 @@ const project = {
     en: 'Automated benchmarking of retrieval accuracy and generation quality (sole backend developer)',
   },
   fullDescription: {
-    ko: '에이전트·RAG 품질을 정량 측정하는 평가 서비스의 백엔드를 단독 개발했습니다. 검색 정확도(Recall)와 생성 품질(RAGAS 계열 메트릭)을 자동 측정하고, 평가용 QnA 데이터셋 자동 생성 파이프라인까지 구축했습니다. 이후 평가 데이터셋·평가 실행·생성 프롬프트·판정 기준을 도메인으로 분리한 DB 기반 v2로 전면 재설계해 v1을 대체했습니다.',
-    en: 'Sole backend developer of a service that quantifies agent and RAG quality. It automatically measures retrieval accuracy (Recall) and generation quality (RAGAS-family metrics) and includes a pipeline that generates evaluation QnA datasets. It has since been redesigned from the ground up as a DB-backed v2 that separates evaluation datasets, runs, generation prompts, and judgment criteria into their own domains, replacing the original.',
+    ko: '에이전트·RAG 품질을 정량 측정하는 평가 서비스의 백엔드를 단독 개발했습니다. 검색 정확도(Recall)와 생성 품질(RAGAS 계열 메트릭)을 자동 측정하고, 평가용 QnA 데이터셋 자동 생성 파이프라인까지 구축했습니다. 이후 관리자 메뉴 기획 리뉴얼을 계기로, 기존 구조를 확장하는 대신 평가 데이터셋·평가 실행·생성 프롬프트·판정 기준을 도메인으로 분리한 DB 기반 v2로 새로 설계해 v1을 대체했고, 평가를 점수에서 원인 진단·전후 비교로 넓혔습니다.',
+    en: 'Sole backend developer of a service that quantifies agent and RAG quality. It automatically measures retrieval accuracy (Recall) and generation quality (RAGAS-family metrics) and includes a pipeline that generates evaluation QnA datasets. When the admin menus were re-planned, I designed a DB-backed v2 anew instead of extending the old structure, separating evaluation datasets, runs, generation prompts, and judgment criteria into their own domains; it replaced the original, and evaluation grew from scores into cause diagnosis and before/after comparison.',
   },
   techStack: ['Python', 'FastAPI', 'SQLAlchemy 2.0 (async)', 'PostgreSQL 16', 'alembic', 'pytest'],
   peekLine: {
@@ -21,24 +21,32 @@ const project = {
   },
   keyAchievements: [
     {
-      ko: 'RAGAS 메트릭 경량 자체 구현 (프롬프트 규격 준수, ragas·langchain 의존을 걷어내 라이브러리 버전·프로바이더 종속 없음)',
-      en: 'Reimplemented RAGAS metrics in-house (keeping prompt specifications) to remove version and provider lock-in',
+      ko: 'RAGAS 메트릭 경량 자체 구현 (프롬프트 규격 준수, ragas·langchain 의존을 걷어내 라이브러리 교체 없이 LLM 프로바이더 전환)',
+      en: 'Reimplemented RAGAS metrics in-house (keeping prompt specifications); with no ragas or langchain dependency, LLM providers were switched without replacing a library',
     },
     {
-      ko: '에이전트 답변의 각주 순번을 문서 id로 잘못 읽어 Recall이 틀리게 계산되던 결함 수정 (실데이터 97/100건 교정)',
-      en: 'Fixed a defect that misread footnote numbers in agent answers as document IDs and miscomputed Recall (97 of 100 real records corrected)',
+      ko: '특정 에이전트의 검색 정확도가 이상한 것을 추적해, 답변 각주 순번을 근거 문서 id로 읽던 결함 수정 (실데이터 100건 중 97건의 근거 교정). v2에서는 각주 파싱을 지표 계산에서 뺌',
+      en: 'Traced odd retrieval scores for one agent to footnote numbers being read as document IDs and fixed it (evidence corrected in 97 of 100 real records); v2 takes footnote parsing out of the metrics altogether',
     },
     {
-      ko: 'v2 재설계 (평가 데이터셋·실행·생성 프롬프트·판정 기준 도메인 분리, FastAPI + SQLAlchemy 2.0(async) + PostgreSQL, alembic 마이그레이션)',
-      en: 'v2 redesign (evaluation datasets, runs, generation prompts, and judgment criteria as separate domains; FastAPI + SQLAlchemy 2.0 (async) + PostgreSQL; alembic migrations)',
+      ko: '문서 2개짜리 인덱스로 만든 평가셋 691건이 전부 첫 문서에서만 나온 것을 결과 파일에서 발견, 문서별로 고르게 뽑도록 수정',
+      en: 'Found in the output file that all 691 items generated from a two-document index came from the first document, and changed sampling to draw evenly per document',
     },
     {
-      ko: '실행 시점 판정 기준 스냅샷·전역 실행 큐·구조화된 실행 오류로 평가 이력 추적, 검색·응답·판정 워커의 gold 대조·판정 분류·집계 로직 공통화',
-      en: 'Traceable evaluation history via run-time criteria snapshots, a global run queue, and structured run errors; retrieval, response, and judgment workers share gold comparison, classification, and aggregation',
+      ko: '관리자 메뉴 기획 리뉴얼을 계기로 v1을 확장하지 않고 새로 설계하기로 판단, 기획 미팅에서 첫 정식 출시까지 3주 (평가 데이터셋·실행·생성 프롬프트·판정 기준 도메인 분리, FastAPI + SQLAlchemy 2.0(async) + PostgreSQL)',
+      en: 'When the admin menus were re-planned, chose to design anew instead of extending v1, going from the planning meeting to the first release in three weeks (datasets, runs, generation prompts, and judgment criteria as separate domains; FastAPI + SQLAlchemy 2.0 (async) + PostgreSQL)',
     },
     {
-      ko: '판정 결과를 검색 실패·근거 부족·검색 노이즈·할루시네이션 등으로 분류해 검색 → 생성 → 판정 중 어디가 무너졌는지 짚는 진단 기능',
-      en: 'Diagnostics that classify verdicts (retrieval miss, insufficient evidence, retrieval noise, hallucination, and more) to show whether retrieval, generation, or judgment broke',
+      ko: '실행 시점 설정·판정 기준·인덱스를 값으로 저장해 과거 평가를 그대로 재현, 전역 실행 큐와 구조화된 실행 오류로 평가 이력 추적',
+      en: 'Run-time config, criteria, and index are stored as values so past evaluations reproduce exactly; a global run queue and structured run errors keep the history traceable',
+    },
+    {
+      ko: '"사람이 검수한 평가셋인데 검색이 다 못 찾는다"를 고객에게 설명할 수 있게, 놓친 행을 데이터 오류·숨은 정답 근거·중복·검색 누락으로 분류하고 판정 원문을 함께 남김. 전략·버전별 결과 비교 리포트 추가',
+      en: 'To explain to clients why retrieval misses rows in a human-checked set, missed rows are classified as data error, hidden gold, duplicate, or retrieval miss, with the judged source text kept alongside; added strategy and version comparison reports',
+    },
+    {
+      ko: '고객사가 정한 모델 배포 이름 때문에 판정이 전 행 오류로 끝난 문제를, 이름 규칙을 넓히는 대신 플랫폼에 등록된 모델 속성으로 판단하게 바꿔 해결',
+      en: 'When a client-chosen model deployment name made every judgment fail, switched from name rules to the model attributes registered on the platform instead of widening the rules',
     },
   ],
   features: [

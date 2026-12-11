@@ -11,8 +11,8 @@ const project = {
     en: 'Multi-pod distributed Python sandbox with restart-free dynamic deployment',
   },
   fullDescription: {
-    ko: '멀티팟 환경에서 AI 에이전트를 동적으로 등록·배포·실행하는 실행 런타임입니다. 에이전트 관리 서버와 프로덕션·개발 샌드박스를 3개 프로세스로 나눈 구조 위에서 Redis Pub/Sub 동기화와 FastAPI 서브앱 동적 로딩으로 서버 재시작 없이 배포합니다.',
-    en: 'An execution runtime that registers, deploys, and runs AI agents dynamically across pods. Three separate server processes — agent management, production sandbox, dev sandbox — with Redis Pub/Sub synchronization and dynamic FastAPI sub-app loading deploy changes without a restart.',
+    ko: '멀티팟 환경에서 AI 에이전트를 동적으로 등록·배포·실행하는 실행 런타임입니다. 프로토타입 단계에 합류해 주 개발자로 키웠습니다. 에이전트 관리 서버와 프로덕션·개발 샌드박스를 3개 프로세스로 나눈 구조 위에서 Redis Pub/Sub 동기화와 FastAPI 서브앱 동적 로딩으로 서버 재시작 없이 배포합니다.',
+    en: 'An execution runtime that registers, deploys, and runs AI agents dynamically across pods. I joined at the prototype stage and grew it as lead developer. Three separate server processes — agent management, production sandbox, dev sandbox — with Redis Pub/Sub synchronization and dynamic FastAPI sub-app loading deploy changes without a restart.',
   },
   techStack: ['Python', 'FastAPI', 'Kubernetes', 'Redis (Pub/Sub·Stream)', 'pytest'],
   peekLine: {
@@ -21,12 +21,16 @@ const project = {
   },
   keyAchievements: [
     {
-      ko: '여러 고객사 프로젝트가 함께 쓰는 공통 실행 런타임 (주 개발자)',
-      en: 'The shared execution runtime behind multiple client projects (lead developer)',
+      ko: '프로토타입 단계에 합류해 여러 고객사 프로젝트가 함께 쓰는 공통 실행 런타임으로 키움 (주 개발자)',
+      en: 'Joined at the prototype stage and grew it into the shared execution runtime behind multiple client projects (lead developer)',
     },
     {
-      ko: 'Redis Pub/Sub 이벤트 버스로 멀티 파드 배포 동기화, 분산 락·Redis 트랜잭션으로 동시 배포 시 버전 유실 방지',
-      en: 'Multi-pod deployment sync over a Redis Pub/Sub event bus, with a distributed lock and Redis transactions that keep concurrent deploys from losing versions',
+      ko: '파일 감시 방식이던 배포를 Redis Pub/Sub 이벤트 + 분산 락 구조로 전환해 멀티 파드 동기화. 2파드 중 1파드만 배포되던 버그를 찾아 고치고, 파드별 반영 여부를 돌려주는 배포 상태 API 추가',
+      en: 'Replaced file-watching deploys with Redis Pub/Sub events and a distributed lock for multi-pod sync; found and fixed a bug where only one of two pods deployed, and added a deploy-status API that reports per-pod results',
+    },
+    {
+      ko: '고객 환경에서 정상 요청의 0.4%가 500으로 끝나던 문제를 로그와 재현으로 Redis 연결 풀 고갈까지 좁혀 수정 (동시 600건 시험에서 500 응답 118건 → 0건), 고객사마다 다른 4개 버전에 같은 수정을 내보냄',
+      en: 'Narrowed a client-site issue, 0.4% of normal requests ending in 500, down to Redis connection-pool exhaustion through logs and reproduction and fixed it (500s in a 600-concurrent test: 118 to 0), shipping the same fix to four versions in use at different clients',
     },
     {
       ko: 'FastAPI 서브앱 동적 로딩으로 사용자 정의 에이전트 API·커스텀 LLM·알고리즘 스크립트를 재시작 없이 배포',
@@ -37,8 +41,8 @@ const project = {
       en: 'SSE streaming that relays agent-to-agent responses and sandbox logs over Redis Streams',
     },
     {
-      ko: '샌드박스 로그 송신부와 웹 IDE 서버의 로그 추가 API(중복 제거·크기 상한·롤오버) 구현, 테스트 2.2만 줄 이상 작성',
-      en: 'Built the sandbox log sender and the web IDE server’s log append API (dedup, size caps, rollover); wrote 22k+ lines of tests',
+      ko: '샌드박스 로그 송신부와 웹 IDE 서버의 로그 추가 API(중복 제거·크기 상한·롤오버) 구현, 테스트 2.2만 줄 이상 작성. 단위 테스트가 CI에서 돌지 않던 것을 찾아 CI에 넣음',
+      en: 'Built the sandbox log sender and the web IDE server’s log append API (dedup, size caps, rollover); wrote 22k+ lines of tests, and put unit tests into CI after finding they never ran there',
     },
   ],
   posts: [
